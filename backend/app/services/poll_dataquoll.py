@@ -26,15 +26,13 @@ class Incident:
     def __init__(self, id, properties):
         try:
             #these fields are pretty safe (always are filled by dataquoll)
+            #NOTE actually, they're not always safe. Give them all error handling 
             self.id = id
-            self.event_type = properties["eventType"]
-            self.status = properties["status"]
-            self.state = properties["location"]["state"]
-            self.latitude = properties["location"]["latitude"]
-            self.longitude = properties["location"]["longitude"]
-            self.last_updated = datetime.fromisoformat(properties["timestamps"]["updated"]) #we need to create time variables for some fields 
-            
-            #these fields may not have any data, so they need fallbacks   
+            self.event_type = properties.get("eventType", "Unknown")
+            self.status = properties.get("status", "Unknown")
+            self.state = properties.get("location", {}).get("state")
+            self.latitude = properties.get("location", {}).get("latitude")
+            self.longitude = properties.get("location", {}).get("longitude")  
             self.warning_level = properties.get("warningLevel", "N/A") 
             self.description = properties["details"].get("description") #.get() is used for safety
             self.address = properties["location"].get("address")
@@ -48,6 +46,11 @@ class Incident:
                         if properties["details"].get("expires")
                         else None
                         )
+            self.last_updated = (
+                        datetime.fromisoformat(properties["timestamps"]["updated"])
+                        if properties["timestamps"].get("updated")
+                        else None
+            )
             self.created = datetime.now(timezone.utc)
             
             #incidents are never fake from this source and start with no validation
@@ -55,7 +58,8 @@ class Incident:
             self.validated_by = {}
         
         except Exception as e:
-            print("Error creating Incident object from polling")
+            print(f"Error creating Incident {id}: {e}")
+            raise
 
         #for testing 
         if verbose_debug:
