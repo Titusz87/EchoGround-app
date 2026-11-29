@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../screens/household/components/household_theme.dart';
 import 'package:flutter/services.dart';
 import '../../services/database_helper.dart';
 import 'household_evacuation_plan.dart';
@@ -358,7 +359,7 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
 
   Widget note(String value) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
-    child: Text(value, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+    child: Text(value, style: const TextStyle(color: HouseholdTheme.textSecondary, fontSize: 13)),
   );
 
   static const explanations = {
@@ -393,7 +394,7 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         Container(
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(border: Border.all(color: Colors.white12), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(border: Border.all(color: HouseholdTheme.border), borderRadius: BorderRadius.circular(10)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(item.value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
@@ -433,10 +434,10 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
     const Text('Household members', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
     const SizedBox(height: 12),
     for (var i = 0; i < members.length; i++)
-      Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Card(color: HouseholdTheme.surfaceElevated, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text((members[i]['name'] ?? '').isEmpty ? 'Member ${i + 1} — add details' : members[i]['name']!, style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Text(members[i]['medication'] == 'yes' ? '${medicinesFor(members[i]['id']!).length} medication(s) recorded' : members[i]['medication'] == 'no' ? 'No medication' : 'Medication answer needed', style: const TextStyle(color: Colors.white70)),
+        Text(members[i]['medication'] == 'yes' ? '${medicinesFor(members[i]['id']!).length} medication(s) recorded' : members[i]['medication'] == 'no' ? 'No medication' : 'Medication answer needed', style: const TextStyle(color: HouseholdTheme.textSecondary)),
         Wrap(spacing: 8, children: [
           TextButton(onPressed: saving ? null : () => editMember(members[i]), child: const Text('Edit member')),
           TextButton(onPressed: saving ? null : () async {
@@ -472,7 +473,7 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
       Text('• $title', style: const TextStyle(fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       for (final detail in details)
-        Padding(padding: const EdgeInsets.only(left: 18, bottom: 6), child: Text('• $detail', style: const TextStyle(color: Colors.white70, fontSize: 13))),
+        Padding(padding: const EdgeInsets.only(left: 18, bottom: 6), child: Text('• $detail', style: const TextStyle(color: HouseholdTheme.textSecondary, fontSize: 13))),
     ]),
   );
 
@@ -494,7 +495,7 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
       guideBullet('Phones and charging', ['Pack compatible cables, chargers and charged power banks for the phones you rely on.']),
     ] else note('Add household members in Step 1 to calculate quantities.'),
     note('This is a baseline for a household emergency kit, not a limit. Allow extra for heat, medical needs and longer isolation, and follow local emergency advice.'),
-    const SelectableText('Guidance: Queensland SES — ses.qld.gov.au/pack-your-emergency-kit (checked 4 Nov 2026)', style: TextStyle(color: Colors.white54, fontSize: 12)),
+    const SelectableText('Guidance: Queensland SES — ses.qld.gov.au/pack-your-emergency-kit (checked 4 Nov 2026)', style: TextStyle(color: HouseholdTheme.textMuted, fontSize: 12)),
     const SizedBox(height: 18),
   ]);
 
@@ -631,6 +632,52 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
     }
   }
 
+  Widget outstandingPanel({bool inDialog = false}) {
+    final issues = completionIssues;
+    if (issues.isEmpty) return const SizedBox.shrink();
+    const warning = Color(0xFFFFA8A0);
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF35282D),
+        border: Border.all(color: warning),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const Row(children: [
+          Icon(Icons.error_outline, color: warning, size: 20),
+          SizedBox(width: 8),
+          Expanded(child: Text('Still to complete',
+              style: TextStyle(color: warning, fontWeight: FontWeight.bold))),
+        ]),
+        const SizedBox(height: 8),
+        const Text('Tick-box tasks and plan details must both be complete.',
+            style: TextStyle(color: warning)),
+        for (final issue in issues)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('• $issue', style: const TextStyle(color: warning, height: 1.4)),
+          ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          for (var index = 0; index < steps.length; index++)
+            if (!sectionDone(index) && index != 4 ||
+                index == 4 && (reviewDate() == null ||
+                  review.keys.any((id) => !['done', 'na'].contains(answers[id]))))
+              TextButton(
+                style: TextButton.styleFrom(foregroundColor: warning),
+                onPressed: saving ? null : () {
+                  if (inDialog) Navigator.of(context).pop();
+                  goToStep(index);
+                },
+                child: Text('Open ${steps[index]}'),
+              ),
+        ]),
+      ]),
+    );
+  }
+
   List<String> get completionIssues => [
     if ((fields['family'] ?? '').trim().isEmpty) 'Enter the family name in Step 1.',
     if (members.isEmpty) 'Add at least one household member in Step 1.',
@@ -638,10 +685,16 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
     if (!membersValid) 'Complete each member’s name, medication Yes/No answer and medication list where needed.',
     if (!['yes', 'no'].contains(fields['pets'])) 'Confirm whether the household has pets.',
     if (fields['pets'] == 'yes' && ((int.tryParse(fields['pet_count'] ?? '') ?? 0) <= 0 || (fields['pet_details'] ?? '').trim().isEmpty)) 'Complete the pet count and details.',
-    if (['destination', 'alternative'].any((id) => (fields[id] ?? '').trim().isEmpty || fields['$id.confirmed'] != 'yes')) 'Enter and confirm both evacuation destinations in Step 3.',
+    if ((fields['destination'] ?? '').trim().isEmpty) 'Step 3: Enter your main evacuation destination.',
+    if ((fields['destination'] ?? '').trim().isNotEmpty && fields['destination.confirmed'] != 'yes') 'Step 3: Main destination — select Yes to confirm the arrangements, when confirmed.',
+    if ((fields['alternative'] ?? '').trim().isEmpty) 'Step 3: Enter your alternative evacuation destination.',
+    if ((fields['alternative'] ?? '').trim().isNotEmpty && fields['alternative.confirmed'] != 'yes') 'Step 3: Alternative destination — select Yes to confirm the arrangements, when confirmed.',
     if (!transportComplete) 'Confirm transport, drivers and enough seats for everyone in Step 3.',
-    if ((fields['meeting'] ?? '').trim().isEmpty || (fields['contacts'] ?? '').trim().isEmpty) 'Enter a meeting point and emergency contact in Step 3.',
-    if (dwelling.keys.where((id) => answers[id] != 'na').any((id) => !members.any((m) => m['id'] == fields['assigned.$id']))) 'Assign a household member to every applicable dwelling task in Step 4.',
+    if ((fields['meeting'] ?? '').trim().isEmpty) 'Step 3: Enter your family meeting point.',
+    if ((fields['contacts'] ?? '').trim().isEmpty) 'Step 3: Enter your emergency contact details.',
+    for (final task in dwelling.entries)
+      if (answers[task.key] != 'na' && !members.any((m) => m['id'] == fields['assigned.${task.key}']))
+        'Step 4: Choose who will complete “${task.value}”.',
     if (reviewDate() == null) 'Choose a review date in Step 5.',
     if (applicable == 0) 'No applicable checklist items are recorded.',
     if (completed < applicable) '${applicable - completed} applicable checklist item(s) still need completion, including $assistance assistance request(s).',
@@ -706,7 +759,7 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
   }
 
   Widget resultsBody() {
-    const accent = Color(0xFF80CBC4);
+    const accent = HouseholdTheme.brandTeal;
     const headings = {
       'REMAINING REQUIREMENTS', '1. HOUSEHOLD', '2. SUPPLIES',
       'Pet supplies', '3. EVACUATION ARRANGEMENTS', 'Evacuation checks',
@@ -723,9 +776,9 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         rows.add(Padding(
           padding: const EdgeInsets.only(top: 24, bottom: 12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            SelectableText(line, style: const TextStyle(color: accent, fontSize: 16, fontWeight: FontWeight.bold, height: 1.4)),
+            SelectableText(line, style: TextStyle(color: line == 'REMAINING REQUIREMENTS' ? const Color(0xFFFFA8A0) : accent, fontSize: 16, fontWeight: FontWeight.bold, height: 1.4)),
             const SizedBox(height: 8),
-            const Divider(height: 1, color: Colors.white24),
+            const Divider(height: 1, color: HouseholdTheme.border),
           ]),
         ));
         continue;
@@ -735,11 +788,11 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         final status = statusEntries.first;
         final label = line.substring(0, line.length - status.value.length - 2);
         final color = status.key == 'done' ? accent
-            : status.key == 'help' ? Colors.orangeAccent : Colors.white70;
+            : status.key == 'help' ? Colors.orangeAccent : HouseholdTheme.textSecondary;
         rows.add(Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white.withOpacity(0.04), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: HouseholdTheme.surfaceElevated, borderRadius: BorderRadius.circular(8)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SelectableText(label, style: const TextStyle(fontSize: 14, height: 1.5)),
             const SizedBox(height: 6),
@@ -758,9 +811,9 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         rows.add(Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: separator < 0
-              ? SelectableText(line, style: const TextStyle(color: Colors.white70, fontSize: 14, height: 1.6))
+              ? SelectableText(line, style: const TextStyle(color: HouseholdTheme.textSecondary, fontSize: 14, height: 1.6))
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(line.substring(0, separator), style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(line.substring(0, separator), style: const TextStyle(color: HouseholdTheme.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   SelectableText(line.substring(separator + 2), style: const TextStyle(fontSize: 14, height: 1.5)),
                 ]),
@@ -770,14 +823,14 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white.withOpacity(0.04), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+        decoration: BoxDecoration(color: HouseholdTheme.surfaceElevated, borderRadius: BorderRadius.circular(10), border: Border.all(color: HouseholdTheme.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('$completionPercentage% · ${complete ? 'Complete' : 'Incomplete'}', style: const TextStyle(color: accent, fontSize: 22, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
-          LinearProgressIndicator(value: completionPercentage / 100, color: accent, backgroundColor: Colors.white12),
+          LinearProgressIndicator(value: completionPercentage / 100, color: accent, backgroundColor: HouseholdTheme.border),
           const SizedBox(height: 12),
           Text('$completed of $applicable applicable items complete', style: const TextStyle(height: 1.5)),
-          Text('Assistance requests: $assistance', style: const TextStyle(color: Colors.white70, height: 1.5)),
+          Text('Assistance requests: $assistance', style: const TextStyle(color: HouseholdTheme.textSecondary, height: 1.5)),
         ]),
       ),
       const SizedBox(height: 16),
@@ -792,7 +845,10 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
           Text(complete ? 'Completed checklist results' : 'Checklist results — incomplete', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
           const SizedBox(height: 16),
-          Expanded(child: SingleChildScrollView(child: resultsBody())),
+          Expanded(child: SingleChildScrollView(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [if (!complete) outstandingPanel(inDialog: true), resultsBody()],
+          ))),
           const SizedBox(height: 12),
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
         ])),
@@ -812,9 +868,9 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         child: Container(
       key: checklistTop,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: const Color(0xFF14171A), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.white10)),
+      decoration: BoxDecoration(color: HouseholdTheme.surfaceCard, borderRadius: BorderRadius.circular(16), border: Border.all(color: HouseholdTheme.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('HOUSEHOLD CHECKLIST', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
+        const Text('HOUSEHOLD CHECKLIST', style: TextStyle(color: HouseholdTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
         const SizedBox(height: 12),
         FilledButton.icon(onPressed: saving ? null : usePlan, icon: const Icon(Icons.fact_check_outlined), label: const Text('Use my plan')),
         if (complete) ...[
@@ -828,14 +884,25 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         const SizedBox(height: 12),
         LinearProgressIndicator(value: completionPercentage / 100),
         const SizedBox(height: 8), Text('$percent% plan completion'),
+        if (step == steps.length - 1 && !complete) outstandingPanel(),
         const SizedBox(height: 20),
         if (step < 0) ...[
           const Text('Your household plan', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           note('Work through one section at a time. You can return to any section later.'),
           for (var index = 0; index < steps.length; index++)
-            Card(child: ListTile(
-              title: Text('${index + 1}. ${steps[index]}'),
+            Card(color: HouseholdTheme.surfaceElevated, child: ListTile(
+              leading: Icon(
+                const [
+                  Icons.groups_outlined,
+                  Icons.inventory_2_outlined,
+                  Icons.route_outlined,
+                  Icons.home_outlined,
+                  Icons.event_available_outlined,
+                ][index],
+                color: HouseholdTheme.brandTeal,
+              ),
+              title: Text(steps[index]),
               subtitle: Text('${sectionDescriptions[index]}\n${sectionDone(index) ? 'Complete' : 'Needs attention'}'),
               trailing: Text(sectionDone(index) ? 'Review' : savedAt == null ? 'Start' : 'Continue'),
               onTap: saving ? null : () => goToStep(index),
@@ -863,8 +930,8 @@ class _HouseholdChecklistState extends State<HouseholdChecklist> {
         const SizedBox(height: 8),
         OutlinedButton.icon(onPressed: saving ? null : () => save(), icon: const Icon(Icons.save_outlined), label: Text(saveError != null ? 'Retry save' : 'Save now')),
         const SizedBox(height: 16),
-        const Text('Private to this household account on this device. Not sent to community leaders or the backend. Changes save automatically on this device. Check the saved message before leaving.', style: TextStyle(color: Colors.white54, fontSize: 13)),
-        if (savedAt != null) Text('Last saved: ${DateTime.tryParse(savedAt!)?.toLocal().toString().split('.').first ?? savedAt}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        const Text('Private to this household account on this device. Not sent to community leaders or the backend. Changes save automatically on this device. Check the saved message before leaving.', style: TextStyle(color: HouseholdTheme.textMuted, fontSize: 13)),
+        if (savedAt != null) Text('Last saved: ${DateTime.tryParse(savedAt!)?.toLocal().toString().split('.').first ?? savedAt}', style: const TextStyle(color: HouseholdTheme.textMuted, fontSize: 12)),
       ]),
     ),
       ),
@@ -953,14 +1020,14 @@ class _HouseholdMemberDialogState extends State<_HouseholdMemberDialog> {
           OutlinedButton.icon(onPressed: addMedicine, icon: const Icon(Icons.add), label: const Text('Add medication')),
           for (final entry in medicines)
             Row(children: [Expanded(child: Text(entry['name']!)), IconButton(tooltip: 'Remove medication', onPressed: () => setState(() => medicines.remove(entry)), icon: const Icon(Icons.close))]),
-          const Text('Record names only. No doses needed.', style: TextStyle(color: Colors.white70)),
+          const Text('Record names only. No doses needed.', style: TextStyle(color: HouseholdTheme.textSecondary)),
         ],
         if (medicationError != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(medicationError!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
         const SizedBox(height: 20),
         FilledButton(onPressed: submit, child: const Text('Save member')),
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         const SizedBox(height: 12),
-        const Text('Medication details stay in your private household checklist on this device.', style: TextStyle(color: Colors.white70, fontSize: 12)),
+        const Text('Medication details stay in your private household checklist on this device.', style: TextStyle(color: HouseholdTheme.textSecondary, fontSize: 12)),
       ],
     )))),
   );

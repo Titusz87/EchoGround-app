@@ -439,10 +439,49 @@ class _HouseholdDashboardState extends State<HouseholdDashboard> {
         return _buildFullScreenMapView();
 
       case _HouseholdViewMode.checklist:
-        return const SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: HouseholdChecklistChoice(),
+        return SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: SingleChildScrollView(
+                key: const PageStorageKey('household-checklist-scroll'),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(Icons.groups_outlined,
+                        size: 42, color: HouseholdTheme.brandTeal),
+                    const SizedBox(height: 10),
+                    const Text('Your household plan',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold,
+                            color: HouseholdTheme.brandTeal)),
+                    const SizedBox(height: 6),
+                    const Text('Small steps to help your household prepare.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: HouseholdTheme.textSecondary)),
+                    const SizedBox(height: 18),
+                    ValueListenableBuilder<int>(
+                      valueListenable: DatabaseHelper.instance.syncNotifier,
+                      builder: (_, value, child) => FutureBuilder<String>(
+                        future: DatabaseHelper.instance.getConfig('last_live_announcement')
+                            .then((v) => v ?? _activeAnnouncementText),
+                        builder: (_, snapshot) {
+                          final announcement = snapshot.data ?? _activeAnnouncementText;
+                          return HouseholdAnnouncementBar(
+                            text: announcement,
+                            onTap: () => _showAnnouncementDetails(announcement),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    const HouseholdChecklistChoice(),
+                  ],
+                ),
+              ),
+            ),
           ),
         );
 

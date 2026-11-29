@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../community_leader/basic_plan_text.dart';
 import 'package:http/http.dart' as http;
 import '../../services/database_helper.dart';
+import '../../screens/household/components/household_theme.dart';
+import '../../screens/household/components/household_announcement_bar.dart';
 
 /// Reads the documented refresh-dashboard response; no guessed account IDs.
 class CommunityPlanPanel extends StatefulWidget {
@@ -208,17 +210,76 @@ class _CommunityPlanPanelState extends State<CommunityPlanPanel> with WidgetsBin
   ]);
 
   @override
-  Widget build(BuildContext context) => Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-    const Text('Community plan', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+  Widget build(BuildContext context) => Theme(
+    data: Theme.of(context).copyWith(
+      colorScheme: Theme.of(context).colorScheme.copyWith(
+        primary: HouseholdTheme.brandTeal,
+        onPrimary: HouseholdTheme.background,
+        secondary: HouseholdTheme.brandTeal,
+        surface: HouseholdTheme.surfaceCard,
+        onSurface: HouseholdTheme.textPrimary,
+        onSurfaceVariant: HouseholdTheme.textSecondary,
+        outline: HouseholdTheme.border,
+      ),
+      textTheme: Theme.of(context).textTheme.apply(
+        bodyColor: HouseholdTheme.textPrimary,
+        displayColor: HouseholdTheme.textPrimary,
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        backgroundColor: HouseholdTheme.brandTeal,
+        foregroundColor: HouseholdTheme.background,
+      )),
+    ),
+    child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    const Icon(Icons.groups_outlined, size: 42, color: HouseholdTheme.brandTeal),
+    const SizedBox(height: 10),
+    const Text('Your community plan', textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: HouseholdTheme.brandTeal)),
+    const SizedBox(height: 6),
+    Text(widget.isLeader ? 'Prepare together. Keep your community informed.' : 'Your community’s contacts and evacuation arrangements.',
+      textAlign: TextAlign.center, style: const TextStyle(color: HouseholdTheme.textSecondary)),
+    const SizedBox(height: 18),
+    ValueListenableBuilder<int>(
+      valueListenable: db.syncNotifier,
+      builder: (context, value, child) => FutureBuilder<String?>(
+        future: db.getConfig('last_live_announcement'),
+        builder: (context, snapshot) {
+          final announcement = snapshot.data ?? 'No active announcements';
+          return HouseholdAnnouncementBar(text: announcement, onTap: () => showDialog<void>(
+            context: context,
+            builder: (context) => AlertDialog(
+              backgroundColor: HouseholdTheme.surfaceCard,
+              title: const Text('Community announcement'),
+              content: SingleChildScrollView(child: SelectableText(announcement)),
+              actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
+            ),
+          ));
+        },
+      ),
+    ),
+    const SizedBox(height: 12),
     if (loading) const LinearProgressIndicator(),
     if (error != null) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
     if (message != null) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(message!)),
-    if (!widget.isLeader) ...[
+    if (!widget.isLeader) _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Row(children: [
+        Icon(Icons.contact_phone_outlined, color: HouseholdTheme.brandTeal),
+        SizedBox(width: 10),
+        Expanded(child: Text('Community contact', style: TextStyle(fontWeight: FontWeight.bold))),
+      ]),
+      const SizedBox(height: 12),
       Text('Community: ${data['community name'] ?? 'Not yet loaded'}'),
       Text('Community contact: ${data['community leader name'] ?? 'Not yet loaded'}'),
       Text('Phone: ${data['community leader phone'] ?? 'Not provided'}'),
-    ],
-    const SizedBox(height: 16),
+    ])),
+    const SizedBox(height: 12),
+    _card(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Row(children: [
+        Icon(Icons.description_outlined, color: HouseholdTheme.brandTeal),
+        SizedBox(width: 10),
+        Expanded(child: Text('Community evacuation plan', style: TextStyle(fontWeight: FontWeight.bold))),
+      ]),
+      const SizedBox(height: 16),
     if (editing) ...[
       toolbar(),
       const SizedBox(height: 8),
@@ -250,16 +311,30 @@ class _CommunityPlanPanelState extends State<CommunityPlanPanel> with WidgetsBin
         TextButton(onPressed: busy ? null : () => setState(() => editing = false), child: const Text('Cancel editing')),
       ],
     ]),
+    ])),
     if (widget.isLeader) ...[
       const SizedBox(height: 24),
-      ExpansionTile(tilePadding: EdgeInsets.zero, title: const Text('Community preparedness checklist'), subtitle: Text('${checklist.values.where((v) => v).length} of ${tasks.length} checked • saved on this device'), children: [
+      _card(ExpansionTile(leading: const Icon(Icons.checklist, color: HouseholdTheme.brandTeal), tilePadding: EdgeInsets.zero, title: const Text('Community preparedness checklist'), subtitle: Text('${checklist.values.where((v) => v).length} of ${tasks.length} checked • saved on this device'), children: [
         const Text('Planning checks for the community leader. These checks are local only and are not sent to households.'),
         for (final task in tasks.entries) CheckboxListTile(controlAffinity: ListTileControlAffinity.leading, title: Text(task.value), value: checklist[task.key] == true, onChanged: busy || owner == null ? null : (v) => tick(task.key, v == true)),
-      ]),
-      const ExpansionTile(tilePadding: EdgeInsets.zero, title: Text('Household preparedness status'), children: [ListTile(title: Text('Coming soon'), subtitle: Text('Household completion sharing is not connected to an API in this version.'))]),
-      const ExpansionTile(tilePadding: EdgeInsets.zero, title: Text('Privacy and security'), children: [ListTile(title: Text('Coming soon'))]),
+      ])),
+      const SizedBox(height: 10),
+      _card(const ExpansionTile(tilePadding: EdgeInsets.zero, leading: Icon(Icons.groups_outlined, color: HouseholdTheme.brandTeal), title: Text('Household preparedness status'), children: [ListTile(title: Text('Coming soon'), subtitle: Text('Household completion sharing is not connected to an API in this version.'))])),
+      const SizedBox(height: 10),
+      _card(const ExpansionTile(tilePadding: EdgeInsets.zero, leading: Icon(Icons.shield_outlined, color: HouseholdTheme.brandTeal), title: Text('Privacy and security'), children: [ListTile(title: Text('Coming soon'))])),
     ],
-  ])));
+  ]))));
+
+  Widget _card(Widget child) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: HouseholdTheme.surfaceCard,
+      border: Border.all(color: HouseholdTheme.border),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: child,
+  );
+
 }
 
 /// Continues a list only for a single Enter keystroke, preserving paste and IME input.

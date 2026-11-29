@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/database_helper.dart';
 import 'household_checklist.dart';
+import '../../screens/household/components/household_theme.dart';
 
 class HouseholdChecklistChoice extends StatefulWidget {
   const HouseholdChecklistChoice({super.key});
@@ -165,71 +166,169 @@ class _HouseholdChecklistChoiceState extends State<HouseholdChecklistChoice> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Choose your checklist',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        const Text(
-          'Use Simple for the essentials, or Detailed for a step-by-step plan. '
-          'Each version keeps its own progress.',
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final mode in _ChecklistMode.values)
-              ChoiceChip(
-                label: Text(mode == _ChecklistMode.simple ? 'Simple' : 'Detailed'),
-                selected: _mode == mode,
-                onSelected: _saving || _mode == mode
-                    ? null
-                    : (_) => _choose(mode),
-              ),
-          ],
-        ),
+        _card(Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Choose your checklist',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold,
+                      color: HouseholdTheme.textPrimary)),
+              const SizedBox(height: 8),
+              const Text('Choose the level of detail that suits your household. '
+                  'Each version keeps its own progress.',
+                  style: TextStyle(color: HouseholdTheme.textSecondary)),
+              const SizedBox(height: 12),
+              Row(children: [
+                for (final mode in _ChecklistMode.values) ...[
+                  if (mode == _ChecklistMode.detailed) const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: _mode == mode
+                          ? HouseholdTheme.brandTeal : HouseholdTheme.surfaceCard,
+                      disabledBackgroundColor: _mode == mode
+                          ? HouseholdTheme.brandTeal : HouseholdTheme.surfaceCard,
+                      disabledForegroundColor: _mode == mode
+                          ? HouseholdTheme.background : HouseholdTheme.textSecondary,
+                      foregroundColor: _mode == mode
+                          ? HouseholdTheme.background : HouseholdTheme.textPrimary,
+                      side: const BorderSide(color: HouseholdTheme.border),
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    icon: Icon(mode == _ChecklistMode.simple
+                        ? Icons.checklist : Icons.format_list_numbered),
+                    label: Text(mode == _ChecklistMode.simple ? 'Simple' : 'Detailed'),
+                    onPressed: _saving || _mode == mode ? null : () => _choose(mode),
+                  )),
+                ],
+              ]),
+            ],
+          ),
+        )),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
-        if (_mode != null) const SizedBox(height: 16),
-        if (_mode == _ChecklistMode.detailed) const HouseholdChecklist(),
-        if (_mode == _ChecklistMode.simple)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Household essentials',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text('${_checked.length} of ${_tasks.length} done'),
-                  const SizedBox(height: 8),
-                  LinearProgressIndicator(value: _checked.length / _tasks.length),
-                  const SizedBox(height: 8),
-                  const Text('If an item doesn’t apply to your household, you can tick it off.'),
-                  for (final section in _sections.entries) ...[
-                    const Divider(height: 24),
-                    Text(section.key,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    for (final task in section.value.entries)
-                      CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        controlAffinity: ListTileControlAffinity.leading,
-                        title: Text(task.value),
-                        value: _checked.contains(task.key),
-                        onChanged: _saving
-                            ? null
-                            : (value) => _toggle(task.key, value == true),
-                      ),
-                  ],
-                ],
+        if (_mode != null) const SizedBox(height: 12),
+        if (_mode == _ChecklistMode.detailed)
+          Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: Theme.of(context).colorScheme.copyWith(
+                primary: HouseholdTheme.brandTeal,
+                onPrimary: HouseholdTheme.background,
+                secondary: HouseholdTheme.brandTeal,
+                onSecondary: HouseholdTheme.background,
+                primaryContainer: HouseholdTheme.surfaceElevated,
+                onPrimaryContainer: HouseholdTheme.textPrimary,
+                secondaryContainer: HouseholdTheme.surfaceElevated,
+                onSecondaryContainer: HouseholdTheme.textPrimary,
+                surface: HouseholdTheme.surfaceCard,
+                onSurface: HouseholdTheme.textPrimary,
+                onSurfaceVariant: HouseholdTheme.textSecondary,
+                outline: HouseholdTheme.border,
+              ),
+              textTheme: Theme.of(context).textTheme.apply(
+                bodyColor: HouseholdTheme.textPrimary,
+                displayColor: HouseholdTheme.textPrimary,
+              ),
+              dividerColor: HouseholdTheme.border,
+              progressIndicatorTheme: const ProgressIndicatorThemeData(
+                color: HouseholdTheme.brandTeal,
+                linearTrackColor: HouseholdTheme.border,
+              ),
+              filledButtonTheme: FilledButtonThemeData(
+                style: FilledButton.styleFrom(
+                  backgroundColor: HouseholdTheme.brandTeal,
+                  foregroundColor: HouseholdTheme.background,
+                ),
+              ),
+              outlinedButtonTheme: OutlinedButtonThemeData(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: HouseholdTheme.brandTeal,
+                  side: const BorderSide(color: HouseholdTheme.border),
+                ),
               ),
             ),
+            child: const HouseholdChecklist(),
           ),
+        if (_mode == _ChecklistMode.simple) ...[
+          _card(Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Household essentials',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold,
+                      color: HouseholdTheme.textPrimary)),
+              const SizedBox(height: 6),
+              Text('${_checked.length} of ${_tasks.length} done',
+                  style: const TextStyle(color: HouseholdTheme.brandTeal)),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: _checked.length / _tasks.length,
+                  minHeight: 6,
+                  color: HouseholdTheme.brandTeal,
+                  backgroundColor: HouseholdTheme.border,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text('If an item doesn’t apply to your household, you can tick it off.',
+                  style: TextStyle(fontSize: 12, color: HouseholdTheme.textSecondary)),
+            ]),
+          )),
+          for (final section in _sections.entries) ...[
+            const SizedBox(height: 10),
+            _card(ExpansionTile(
+              key: PageStorageKey('simple-checklist-$_owner-${section.key}'),
+              initiallyExpanded: section.key == _sections.keys.first,
+              tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              iconColor: HouseholdTheme.brandTeal,
+              collapsedIconColor: HouseholdTheme.brandTeal,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              leading: Icon(_sectionIcon(section.key), color: HouseholdTheme.brandTeal),
+              title: Text(section.key,
+                  style: const TextStyle(fontWeight: FontWeight.bold,
+                      color: HouseholdTheme.textPrimary)),
+              subtitle: Text('${section.value.keys.where(_checked.contains).length} of ${section.value.length} complete',
+                  style: const TextStyle(color: HouseholdTheme.textSecondary)),
+              children: [
+                for (final task in section.value.entries)
+                  CheckboxListTile(
+                    activeColor: HouseholdTheme.brandTeal,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(task.value,
+                        style: const TextStyle(color: HouseholdTheme.textPrimary)),
+                    value: _checked.contains(task.key),
+                    onChanged: _saving ? null : (value) => _toggle(task.key, value == true),
+                  ),
+              ],
+            )),
+          ],
+        ],
       ],
     );
   }
+
+  Widget _card(Widget child) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: HouseholdTheme.surfaceCard,
+      border: Border.all(color: HouseholdTheme.border),
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: child,
+  );
+
+  IconData _sectionIcon(String section) => switch (section) {
+    'Warnings and contacts' => Icons.campaign_outlined,
+    'Where to go and how to get there' => Icons.route_outlined,
+    'What to pack' => Icons.work_outline,
+    _ => Icons.pets_outlined,
+  };
 }
