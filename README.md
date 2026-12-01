@@ -71,8 +71,8 @@ flutter run
 
 | Service | Port | Purpose |
 |----------|----------|----------|
-| Frontend (Flutter) | 3000 | Customer-facing web application |
-| Backend  (FastApi) | 8080 | API endpoints and backend operations
+| Frontend (Flutter) | 58940 | Customer-facing web application |
+| Backend  (FastApi) | 8000 | API endpoints and backend operations
 | Database (SQLite)  Local | Local application data storage
 
 ### Usage
