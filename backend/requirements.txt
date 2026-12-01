@@ -7,3 +7,5 @@ SQLAlchemy
 psycopg[binary]
 firebase-admin
 geopy
+numpy
+scikit-learn
