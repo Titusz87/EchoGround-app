@@ -11,11 +11,14 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'services/web_listener_stub.dart'
     if (dart.library.js) 'services/web_listener.dart';
 
+// Synchronises incoming Firebase notifications with the local database.
 void initializeNotificationDatabaseSync() async {
-  // Enforces data connection locks cleanly right at boot time
+  // Initialise the local database on non-web platforms before processing notifications.
   if (!kIsWeb) {
     await DatabaseHelper.instance.database;
   }
+
+  // Listen for incoming notifications while the app is in the foreground.
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     try {
       if (message.data != null) {
@@ -34,9 +37,11 @@ void initializeNotificationDatabaseSync() async {
     }
   });
 
+  // Initialise the web-specific message listener.
   initWebMessageListener();
 }
 
+// Application entry point: initialise Flutter and Firebase before launching the app.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await NotificationService.initFirebase();
@@ -64,6 +69,7 @@ class _MyAppState extends State<MyApp> {
       ),
       home: Builder(
         builder: (context) {
+          // Configure push notifications using the application context.
           NotificationService.setupPushNotifications(context);
           return const AppGatekeeper();
         },
