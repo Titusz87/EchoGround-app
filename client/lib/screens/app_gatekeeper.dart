@@ -9,8 +9,12 @@ import 'guest_mode/components/guest_theme.dart';
 import 'guest_mode/guest_mode_dashboard.dart';
 import 'household/household_dashboard.dart';
 
-/// Root startup gatekeeper displaying the EchoGround brand logo while
-/// verifying server reachability and routing to the active role dashboard.
+/// Root startup gatekeeper and session-routing screen for the application.
+///
+/// Displays the centered EchoGround brand logo during staged connectivity and
+/// local account checks, then smoothly transitions into the Community Leader,
+/// Household, or Guest Mode dashboard.
+///
 class AppGatekeeper extends StatefulWidget {
   const AppGatekeeper({super.key});
 

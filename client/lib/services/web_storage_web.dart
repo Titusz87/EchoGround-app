@@ -1,5 +1,10 @@
 import 'dart:js_interop';
 
+/// Browser `localStorage` persistence implementation for Flutter Web targets.
+///
+/// Uses `dart:js_interop` bindings to read and write prefixed configuration
+/// keys (`echoground_*`) so sessions and cached records survive page reloads.
+
 @JS('window.localStorage')
 external _BrowserStorage get _localStorage;
 

@@ -5,7 +5,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-/// Immutable result model containing resolved coordinates and place labels.
+/// Geolocation and place-resolution service for the Guest Mode dashboard.
+///
+/// Manages device GPS permissions and coordinates, reverse-geocodes human-readable
+/// locality names, and queries First Nations territory metadata into a [GuestLocationResult].
+
 class GuestLocationResult {
   final LatLng? coordinates;
   final String locality;

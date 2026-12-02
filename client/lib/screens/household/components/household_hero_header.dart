@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 
 import 'household_theme.dart';
 
-/// Displays the Households thin-stroke three-person vector emblem, title,
-/// tagline, and a 5-second personalized welcome transition.
+/// Hero header banner displayed at the top of the authenticated Household view.
+///
+/// Renders a custom-painted thin-stroke three-person household emblem alongside
+/// the Households title, preparedness tagline, and a timed personalized family
+/// welcome transition.
+///
 class HouseholdHeroHeader extends StatefulWidget {
   final String familyLastName;
 

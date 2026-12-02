@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../services/database_helper.dart';
 import 'incident_tile.dart';
 
+/// Reusable card widget that displays cached official active incidents.
+///
+/// Listens to local database updates, filters out unvalidated reports and
+/// announcements, and supports toggling its outer card chrome via [showCardChrome].
 class ActiveIncidentsCard extends StatelessWidget {
   final bool showCardChrome;
 

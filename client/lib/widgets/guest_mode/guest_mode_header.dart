@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import 'dart:convert';
+
 import '../../services/database_helper.dart';
 
+/// Location and territory header widget for the Guest Mode dashboard.
+///
+/// Resolves the device's live GPS coordinates, reverse-geocodes the local
+/// suburb or city, and displays the corresponding First Nations territory.
+///
 class GuestModeHeader extends StatefulWidget {
   const GuestModeHeader({super.key});
 
@@ -11,8 +18,9 @@ class GuestModeHeader extends StatefulWidget {
 }
 
 class _GuestModeHeaderState extends State<GuestModeHeader> {
-
-  static const String _nativeLandApiKey = String.fromEnvironment('NATIVE_LAND_KEY');
+  static const String _nativeLandApiKey = String.fromEnvironment(
+    'NATIVE_LAND_KEY',
+  );
 
   String _locationText = 'Fetching live location...';
 
@@ -31,9 +39,12 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
 
   Future<void> _loadSavedLocationOnStartup() async {
     try {
-      final savedFullLocation =
-          await DatabaseHelper.instance.getConfig('last_resolved_full_location');
-      if (savedFullLocation != null && savedFullLocation.isNotEmpty && mounted) {
+      final savedFullLocation = await DatabaseHelper.instance.getConfig(
+        'last_resolved_full_location',
+      );
+      if (savedFullLocation != null &&
+          savedFullLocation.isNotEmpty &&
+          mounted) {
         setState(() {
           _locationText = savedFullLocation;
         });
@@ -62,10 +73,12 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
 
       if (cityResponse.statusCode == 200) {
         final Map<String, dynamic> cityData = json.decode(cityResponse.body);
-        final String city = cityData['city']?.toString().trim() ??
+        final String city =
+            cityData['city']?.toString().trim() ??
             cityData['locality']?.toString().trim() ??
             '';
-        final String state = cityData['principalSubdivision']?.toString().trim() ?? '';
+        final String state =
+            cityData['principalSubdivision']?.toString().trim() ?? '';
 
         if (city.isNotEmpty) {
           westernLocation = state.isNotEmpty ? '$city, $state' : city;
@@ -78,7 +91,9 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
       String indigenousTerritory = "";
 
       if (_nativeLandApiKey.isEmpty) {
-        print('NATIVE_LAND_KEY was not provided at build time; skipping Native Land lookup.');
+        print(
+          'NATIVE_LAND_KEY was not provided at build time; skipping Native Land lookup.',
+        );
       } else {
         final nativeLandUrl = Uri.parse(
           'https://native-land.ca/api/index.php'
@@ -90,10 +105,12 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
           final List<dynamic> landData = json.decode(nativeLandResponse.body);
           if (landData.isNotEmpty) {
             final List<String> names = landData
-                .map((item) =>
-                    item['properties']?['Name']?.toString().trim() ??
-                    item['properties']?['name']?.toString().trim() ??
-                    '')
+                .map(
+                  (item) =>
+                      item['properties']?['Name']?.toString().trim() ??
+                      item['properties']?['name']?.toString().trim() ??
+                      '',
+                )
                 .where((name) => name.isNotEmpty)
                 .toList();
 
@@ -121,8 +138,10 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
         setState(() {
           _locationText = combinedResult;
         });
-        await DatabaseHelper.instance
-            .saveConfig('last_resolved_full_location', combinedResult);
+        await DatabaseHelper.instance.saveConfig(
+          'last_resolved_full_location',
+          combinedResult,
+        );
         print("Location text stashed successfully: $combinedResult");
       }
     } catch (e) {
@@ -159,7 +178,10 @@ class _GuestModeHeaderState extends State<GuestModeHeader> {
                       _locationText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, color: Colors.white70),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ],

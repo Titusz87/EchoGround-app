@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'incident_source.dart';
 
-/// Displays a single incident record with a category icon, verification badge,
-/// summary line, and an expandable section for full metadata.
+/// Interactive list item card representing a single incident or citizen report.
+///
+/// Renders a category icon, source-aware verification badge, and concise
+/// summary line, expanding on tap to reveal full incident metadata and location
+/// details.
+///
 class IncidentTile extends StatefulWidget {
   final Map<String, dynamic> incident;
   const IncidentTile({super.key, required this.incident});

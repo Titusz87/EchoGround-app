@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'guest_theme.dart';
 
-/// Displays the Guest Mode thin-stroke open padlock vector, title, and tagline.
+/// Hero header banner displayed at the top of the unauthenticated Guest Mode view.
+///
+/// Renders a custom-painted thin-stroke open padlock emblem alongside the
+/// Guest Mode title and public safety preparedness tagline.
 class GuestHeroHeader extends StatelessWidget {
   const GuestHeroHeader({super.key});
 

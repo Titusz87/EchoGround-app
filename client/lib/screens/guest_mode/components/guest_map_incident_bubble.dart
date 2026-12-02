@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'guest_theme.dart';
 
-/// Floating preview card displayed over the map when an incident marker is
-/// selected, opening a modal sheet with full details when tapped.
+/// Floating interactive preview card overlaid on the Guest Mode map view.
+///
+/// Displays a concise summary of a selected incident marker with a dismiss
+/// button, opening a detailed incident modal sheet when tapped.
+///
 class GuestMapIncidentBubble extends StatelessWidget {
   final Map<String, dynamic> incident;
   final VoidCallback onClose;

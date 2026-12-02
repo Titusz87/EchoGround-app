@@ -7,8 +7,11 @@ import 'package:http/http.dart' as http;
 import '../../services/auth_service.dart';
 import '../../services/database_helper.dart';
 
-/// Shows the login / sign-up dialog for either a household or a community leader.
-/// [onAuthSuccess] is called after a successful login or registration.
+/// Modal authentication dialog for Household members and Community Leaders.
+///
+/// Toggles between login and registration forms, validates credentials against
+/// [AuthService], persists the active role session, and invokes [onAuthSuccess]
+///
 void showLoginDialog(
   BuildContext context, {
   required bool isLeader,

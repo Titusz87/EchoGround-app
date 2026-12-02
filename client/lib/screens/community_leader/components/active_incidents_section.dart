@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../widgets/incident_tile.dart';
 
+/// Displays a list of live official active incidents for Community Leaders.
+///
+/// Renders a titled panel containing [IncidentTile] entries separated by
+/// dividers, or an empty-state placeholder when no active incidents exist.
+
 class ActiveIncidentsSection extends StatelessWidget {
   final List<Map<String, dynamic>> liveIncidents;
 

@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../widgets/incident_tile.dart';
 
+/// Displays citizen-submitted community reports logged in the leader's sector.
+///
+/// Renders report status badges and inspection actions, forwarding validation
+/// confirmations back to the parent dashboard via [onValidateReport].
+
 class ReportsLogSection extends StatelessWidget {
   final List<Map<String, dynamic>> reports;
 
@@ -65,13 +70,13 @@ class ReportsLogSection extends StatelessWidget {
               itemBuilder: (context, index) {
                 final report = reports[index];
 
-                // Wrap your standard tile with a clean row layout containing the validation execution button module
+                // Wraps standard tile with a clean row layout containing the validation execution button module
                 return Row(
                   children: [
                     Expanded(child: IncidentTile(incident: report)),
                     const SizedBox(width: 12),
 
-                    // 🎯 THE VALIDATION TRIGGER BUTTON
+                    // THE VALIDATION TRIGGER BUTTON
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF14171A),
@@ -165,7 +170,7 @@ class ReportsLogSection extends StatelessWidget {
             ),
             onPressed: () {
               Navigator.pop(context);
-              // HANDSHAKE DISPATCH: Sends your payload straight to the parent dashboard class function!
+              // HANDSHAKE DISPATCH: Sends payload straight to the parent dashboard class function
               onValidateReport(reportId, textController.text);
             },
             child: const Text(

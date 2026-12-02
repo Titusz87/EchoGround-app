@@ -8,6 +8,12 @@ import 'package:http/http.dart' as http;
 
 import 'database_helper.dart';
 
+/// Real-time push notification and device token synchronization service.
+///
+/// Initializes Firebase Cloud Messaging (FCM), registers device tokens with
+/// live GPS coordinates, and routes incoming foreground alerts, reports, and
+/// announcements into [DatabaseHelper].
+///
 class NotificationService {
   static Future<void> initFirebase() async {
     // Looks for variables injected at compile time by the build engine

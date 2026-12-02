@@ -3,8 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../services/database_helper.dart';
 import 'leader_theme.dart';
 
-/// Modal dialog allowing Community Leaders to compose and publish an FCM
-/// broadcast message, optionally linked to an active incident or report.
+/// Modal dialog allowing Community Leaders to compose and publish FCM broadcasts.
+///
+/// Validates message text, supports linking an active incident or citizen
+/// report from local storage as context, and dispatches the payload via
+/// [onSendBroadcast].
+///
 class LeaderBroadcastDialog extends StatefulWidget {
   final Future<bool> Function(String messageBody) onSendBroadcast;
 
