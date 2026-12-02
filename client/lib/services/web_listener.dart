@@ -1,7 +1,14 @@
 import 'package:web/web.dart' as web;
+
 import 'dart:js_interop';
+
 import 'database_helper.dart';
 
+/// Registers a browser `window.onMessage` listener for web push payloads.
+///
+/// Converts incoming JavaScript service-worker message events into native Dart
+/// maps and forwards background alert data into local storage via [DatabaseHelper].
+///
 void initWebMessageListener() {
   web.window.onMessage.listen((web.MessageEvent event) async {
     final rawData = event.data;
@@ -19,7 +26,9 @@ void initWebMessageListener() {
             await DatabaseHelper.instance.insertNotification(
               Map<String, dynamic>.from(dataPayload),
             );
-            print("Successfully captured background notification state into SQLite!");
+            print(
+              "Successfully captured background notification state into SQLite!",
+            );
           }
         }
       }
@@ -29,4 +38,3 @@ void initWebMessageListener() {
     }
   });
 }
-

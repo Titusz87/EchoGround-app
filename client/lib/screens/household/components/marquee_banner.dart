@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// An animated text banner that continuously scrolls from right to left linearly.
+/// Horizontally scrolling ticker widget used to display live broadcast text.
+///
+/// Continuously animates [text] linearly from right to left so long community
+/// announcements remain readable inside compact single-line banners.
+///
 class MarqueeBanner extends StatefulWidget {
   final String text;
   const MarqueeBanner({super.key, required this.text});

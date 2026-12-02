@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'leader_theme.dart';
 
-/// Quick Actions 2x2 grid providing Community Leader access to the Map,
-/// Contacts, Community Plan, and Broadcast wizard.
+/// Interactive 2x2 quick-actions grid for the Community Leader dashboard.
+///
+/// Provides one-tap navigation to the regional map ([onMapTap]), community
+/// preparedness plan ([onPlanTap]), FCM broadcast composer ([onBroadcastTap]),
+/// and emergency contacts placeholder.
+///
 class LeaderQuickActionsGrid extends StatelessWidget {
   final VoidCallback onMapTap;
   final VoidCallback onPlanTap;

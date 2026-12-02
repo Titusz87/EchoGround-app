@@ -5,7 +5,11 @@ import 'package:http/http.dart' as http;
 
 import '../services/database_helper.dart';
 
-/// Triggers the 3-Step Interactive Multi-Page Emergency Report Handshake Modal
+/// Opens the non-dismissible 3-step emergency report submission modal.
+///
+/// Presents [ReportDialog] inside a barrier-locked dialog so Household members
+/// do not lose report progress by tapping outside the modal.
+///
 void showReportDialog(BuildContext context) {
   showDialog(
     context: context,

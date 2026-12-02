@@ -6,6 +6,11 @@ import 'package:http/http.dart' as http;
 import 'database_helper.dart';
 import 'notification_service.dart';
 
+/// Authentication and account-session service for EchoGround.
+///
+/// Manages device identity verification, login and registration requests for
+/// Household members and Community Leaders, and local session persistence.
+///
 class AuthService {
   static const String _backendBaseUrl = String.fromEnvironment('BACKEND_URL');
 

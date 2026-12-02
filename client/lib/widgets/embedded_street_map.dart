@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
-/// Map style providers. All of these need no API key and no credit card.
-/// Swap the one used in [EmbeddedStreetMap._styleUrl] to change providers.
+/// Catalog of keyless MapLibre GL vector tile style URLs for the map widget.
+///
+/// Provides preconfigured dark and light style endpoints from CARTO and
+/// OpenFreeMap that can be swapped inside [EmbeddedStreetMap._styleUrl] without
+/// requiring an API key or billing account.
+///
 class MapStyles {
   MapStyles._();
 

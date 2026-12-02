@@ -11,7 +11,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'services/web_listener_stub.dart'
     if (dart.library.js) 'services/web_listener.dart';
 
-// Synchronises incoming Firebase notifications with the local database.
+/// Application entry point and foreground notification synchronization setup.
+///
+/// Initializes local storage on native platforms and attaches a Firebase Cloud
+/// Messaging listener to persist incoming alerts and reports into [DatabaseHelper].
+///
 void initializeNotificationDatabaseSync() async {
   // Initialise the local database on non-web platforms before processing notifications.
   if (!kIsWeb) {

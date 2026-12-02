@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import '../../../services/database_helper.dart';
 import 'leader_theme.dart';
 
-/// Displays the Community Leader thin-stroke shield emblem, title, tagline,
-/// and a 5-second personalized welcome message that transitions into the
-/// community name and membership counts.
+/// Hero header banner displayed at the top of the Community Leader dashboard.
+///
+/// Renders a custom-painted thin-stroke shield emblem alongside the title,
+/// tagline, and a 5-second personalized welcome transition that reveals the
+/// community name, household count, and member count.
+///
 class LeaderHeroHeader extends StatefulWidget {
   final String communityName;
   final String householdsCount;

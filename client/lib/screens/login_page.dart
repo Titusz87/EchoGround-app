@@ -8,8 +8,11 @@ import 'guest_mode/components/guest_theme.dart';
 import 'household/household_dashboard.dart';
 import 'guest_mode/guest_mode_dashboard.dart';
 
-/// Account access screen allowing users to authenticate as a Household member
-/// or Community Leader, or clear the active session back to Guest Mode.
+/// Account access and role-selection screen for EchoGround.
+///
+/// Allows users to sign in or register as a Household member or Community
+/// Leader, or clear the active device session and return to Guest Mode.
+///
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
