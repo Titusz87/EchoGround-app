@@ -168,7 +168,7 @@ class NotificationService {
           }
 
           // DYNAMIC VALIDATION INTERCEPTOR HOOK
-          // Extracts the numeric ID fragment pushed out from your backend FCM real-time module
+          // Extracts the numeric ID fragment pushed out from the backend FCM real-time module
           final dynamic validatedId =
               cleanData['validated_id'] ??
               cleanData['incident_id'] ??

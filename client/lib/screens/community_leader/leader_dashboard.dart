@@ -293,11 +293,12 @@ class _LeaderDashboardState extends State<LeaderDashboard> {
     _reports = uniqueReports;
   }
 
-  /// Validates a citizen report on the backend and updates local storage state.
+    /// Validates a citizen report on the backend and updates local storage state.
   Future<void> submitReportValidationAction(
     String targetReportId,
     String broadcastNotice,
   ) async {
+    // 1. Resolve active leader identity and validate numeric report ID
     final String rawLeaderId =
         await DatabaseHelper.instance.getConfig('auth_leader_id') ?? '1';
     final int parsedLeaderId = int.tryParse(rawLeaderId.trim()) ?? 1;
@@ -311,6 +312,7 @@ class _LeaderDashboardState extends State<LeaderDashboard> {
       return;
     }
 
+    // 2. Format report ID and verification notice into JSON payload
     final String resolvedNotice = broadcastNotice.trim().isNotEmpty
         ? broadcastNotice.trim()
         : 'Verified by sector community leader.';
@@ -334,6 +336,7 @@ class _LeaderDashboardState extends State<LeaderDashboard> {
               ? baseUrl.substring(0, baseUrl.length - 1)
               : baseUrl;
 
+          // 3. Send PUT request to backend with a 5-second timeout
           final response = await http
               .put(
                 Uri.parse('$cleanBaseUrl/community-leader/validate-incidents'),
@@ -342,6 +345,7 @@ class _LeaderDashboardState extends State<LeaderDashboard> {
               )
               .timeout(const Duration(seconds: 5));
 
+          // 4. Update local storage state and refresh UI badge immediately
           if (response.statusCode == 200) {
             await DatabaseHelper.instance.updateNotificationStatus(
               targetReportId,
@@ -369,6 +373,7 @@ class _LeaderDashboardState extends State<LeaderDashboard> {
       debugPrint('Validation submission error: $e');
     }
   }
+
 
   /// Dispatches an announcement payload to the backend broadcast endpoint.
   Future<bool> _dispatchBroadcastMessage(String finalBroadcastMessage) async {

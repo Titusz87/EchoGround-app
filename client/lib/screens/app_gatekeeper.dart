@@ -28,14 +28,14 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
     _executeStartupSequence();
   }
 
-  /// Runs the four-stage startup sequence (~8.4s total) and routes to the
+  /// Runs the four-stage startup sequence and routes to the
   /// registered role dashboard (or Guest Mode when unauthenticated).
   Future<void> _executeStartupSequence() async {
-    // Stage 1: Network & backend reachability check (~2.7s)
+    // Stage 1: Network & backend reachability check
     await _pingBackendServer(minDisplayMs: 2700);
     if (!mounted) return;
 
-    // Stage 2: Check for a saved Household or Community Leader session (~2.6s)
+    // Stage 2: Check for a saved Household or Community Leader session
     setState(() {
       _statusMessage = 'Checking for registered account…';
     });

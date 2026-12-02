@@ -60,6 +60,8 @@ class DatabaseHelper {
     }
   }
 
+    /// Returns the singleton SQLite [Database] instance for native platforms,
+  /// throwing an [UnsupportedError] on Web where `localStorage` is used instead.
   Future<Database> get database async {
     if (kIsWeb) {
       throw UnsupportedError('SQLite Database instance is bypassed on Web.');
@@ -69,6 +71,7 @@ class DatabaseHelper {
     return _database!;
   }
 
+  /// Initializes the SQLite FFI factory and opens the local database at [filePath].
   Future<Database> _initDB(String filePath) async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -82,6 +85,7 @@ class DatabaseHelper {
     );
   }
 
+  /// Creates the initial `notifications` and `device_config` tables on first launch.
   Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE notifications (
@@ -113,6 +117,7 @@ class DatabaseHelper {
     ''');
   }
 
+  /// Migrates existing local database schemas to newer versions without data loss.
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 3) {
       try {
@@ -132,6 +137,7 @@ class DatabaseHelper {
       } catch (_) {}
     }
   }
+
 
   /// Updates the status value of an incident/report record inside the cache.
   Future<int> updateNotificationStatus(String id, String status) async {
